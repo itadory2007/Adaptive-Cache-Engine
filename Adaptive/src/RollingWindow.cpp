@@ -36,3 +36,20 @@ void RollingWindow::GetRequests(int output[]) const
         output[i] = requests[index];
     }
 }
+
+void RollingWindow::Clear()
+{
+    currentSize = 0;
+    front = 0;
+}
+
+int RollingWindow::Size() const
+{
+    return currentSize;
+}
+
+int RollingWindow::GetCapacity() const
+{
+    return capacity;
+}
+
