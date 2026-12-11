@@ -13,10 +13,10 @@ class RollingWindow {
         ~RollingWindow();
         RollingWindow(const RollingWindow&) = delete;
         RollingWindow& operator=(const RollingWindow&) = delete;
-        void add(int key);
-        void getRequests(int output[]) const;
-        void clear();
-        int size() const;
-        int getCapacity() const;
+        void Add(int key);
+        void GetRequests(int output[]) const;
+        void Clear();
+        int Size() const;
+        int GetCapacity() const;
 };
 #endif

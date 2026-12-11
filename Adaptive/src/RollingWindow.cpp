@@ -15,7 +15,7 @@ RollingWindow::~RollingWindow()
     delete[] requests;
 }
 
-void RollingWindow::add(int key)
+void RollingWindow::Add(int key)
 {
     if (currentSize < capacity) {
         int index = (front + currentSize) % capacity;
@@ -26,5 +26,13 @@ void RollingWindow::add(int key)
     {
         requests[front] = key;
         front = (front + 1) % capacity;
+    }
+}
+
+void RollingWindow::GetRequests(int output[]) const
+{
+    for (int i = 0; i < currentSize; i++) {
+        int index = (front + i) % capacity;
+        output[i] = requests[index];
     }
 }
