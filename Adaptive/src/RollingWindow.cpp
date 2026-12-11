@@ -29,12 +29,13 @@ void RollingWindow::Add(int key)
     }
 }
 
-void RollingWindow::GetRequests(int output[]) const
+int* RollingWindow::GetRequests(int output[]) const
 {
     for (int i = 0; i < currentSize; i++) {
         int index = (front + i) % capacity;
         output[i] = requests[index];
     }
+    return output;
 }
 
 void RollingWindow::Clear()

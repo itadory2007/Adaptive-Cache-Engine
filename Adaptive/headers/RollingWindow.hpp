@@ -27,7 +27,7 @@ class RollingWindow {
 
         // Copies all stored request keys into the output array in chronological order
         // (from the oldest request to the newest request).
-        void GetRequests(int output[]) const;
+        int* GetRequests(int output[]) const;
 
         // Removes all logical entries from the window without deallocating its memory.
         void Clear();
