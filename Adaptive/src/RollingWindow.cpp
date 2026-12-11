@@ -14,3 +14,17 @@ RollingWindow::~RollingWindow()
 {
     delete[] requests;
 }
+
+void RollingWindow::add(int key)
+{
+    if (currentSize < capacity) {
+        int index = (front + currentSize) % capacity;
+        requests[index] = key;
+        currentSize++;
+    }
+    else 
+    {
+        requests[front] = key;
+        front = (front + 1) % capacity;
+    }
+}
