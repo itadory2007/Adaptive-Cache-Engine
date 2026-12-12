@@ -21,6 +21,7 @@ class Cache {
     
 
     public:
+    
     Cache(int , std::unique_ptr<CachePolicy> );
 
     PutResult Put(std::string, int);    // Add a new key or update an existing one; evicts a key if the cache is full.
