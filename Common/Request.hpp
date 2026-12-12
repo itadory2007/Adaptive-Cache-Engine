@@ -1,7 +1,7 @@
 #ifndef REQUEST_H
 #define REQUEST_H
 
-#include "Operation.h"
+#include "Operation.hpp"
 
 // One request for the cache.
 

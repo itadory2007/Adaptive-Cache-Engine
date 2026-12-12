@@ -1,4 +1,4 @@
-#include "SequentialScan.h"
+#include "SequentialScan.hpp"
 
 SequentialScan::SequentialScan(int startKey) {
     startKey_ = startKey;

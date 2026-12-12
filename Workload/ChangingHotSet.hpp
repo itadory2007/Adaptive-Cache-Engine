@@ -2,7 +2,7 @@
 #define CHANGINGHOTSET_H
 
 #include <vector>
-#include "Workload.h"
+#include "Workload.hpp"
 
 // Workload with two hot sets **** The first half of the requests mostly uses the first set
 // After that the second set takes its place

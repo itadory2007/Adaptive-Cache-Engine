@@ -2,7 +2,7 @@
 #define SEQUENTIALSCAN_H
 
 #include <vector>
-#include "Workload.h"
+#include "Workload.hpp"
 
 // Workload that asks for many different keys, one after another
 // every key is requested only once

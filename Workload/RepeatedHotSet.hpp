@@ -2,7 +2,7 @@
 #define REPEATEDHOTSET_H
 
 #include <vector>
-#include "Workload.h"
+#include "Workload.hpp"
 
 // Workload that uses only a small group of keys (hot set)and asks for them again and again...
 
