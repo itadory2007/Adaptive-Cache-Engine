@@ -6,11 +6,13 @@ class CachePolicy {
     private:
 
     public:
+    virtual ~CachePolicy() = default;
 
-    void OnInsert(std::string);  // New key added.
-    void OnPut(std::string); // Existing key updated.
-    void OnGet(std::string);  // GET happened.
-    void OnRemove(std::string);// Key removed from the cache
-    std::string GetVictime() ;
+    virtual void OnInsert(std::string) = 0;  // New key added.
+    virtual void OnPut(std::string) = 0; // Existing key updated.
+    virtual void OnGet(std::string) = 0;  // GET happened.
+    virtual void OnRemove(std::string) = 0;// Key removed from the cache
+   virtual std::string GetVictime() = 0 ;
+   virtual std::string GetName() = 0 ; // "FIFO" OR "LRU"
 
 };
