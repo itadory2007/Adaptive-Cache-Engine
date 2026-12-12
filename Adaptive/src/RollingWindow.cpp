@@ -7,7 +7,7 @@ RollingWindow::RollingWindow(int capacity): capacity(capacity), currentSize(0), 
     {
         throw std::invalid_argument("Capacity must be positive");
     }
-    requests = new int[capacity];
+    requests = new std::string[capacity];
 }
 
 RollingWindow::~RollingWindow()
@@ -15,21 +15,20 @@ RollingWindow::~RollingWindow()
     delete[] requests;
 }
 
-void RollingWindow::Add(int key)
+void RollingWindow::Add(const std::string& key)
 {
     if (currentSize < capacity) {
         int index = (front + currentSize) % capacity;
         requests[index] = key;
         currentSize++;
     }
-    else 
-    {
+    else {
         requests[front] = key;
         front = (front + 1) % capacity;
     }
 }
 
-int* RollingWindow::GetRequests(int output[]) const
+std::string* RollingWindow::GetRequests(std::string output[]) const
 {
     for (int i = 0; i < currentSize; i++) {
         int index = (front + i) % capacity;

@@ -1,9 +1,11 @@
 #ifndef ROLLING_WINDOW_HPP
 #define ROLLING_WINDOW_HPP
 
+#include<string>
+
 class RollingWindow {
     private:
-        int* requests; // Dynamic array used to store recent GET request keys.
+        std::string* requests; // Dynamic array used to store recent GET request keys.
         int capacity; // Maximum number of requests the window can store.
         int currentSize; // Current number of requests stored in the window.
         int front; // Index of the oldest request in the circular buffer.
@@ -23,11 +25,11 @@ class RollingWindow {
 
         // Adds a new GET request key to the window.
         // If the window is full, the oldest request is overwritten.
-        void Add(int key);
+        void Add(const std::string& key);
 
         // Copies all stored request keys into the output array in chronological order
         // (from the oldest request to the newest request).
-        int* GetRequests(int output[]) const;
+        std::string* GetRequests(std::string output[]) const;
 
         // Removes all logical entries from the window without deallocating its memory.
         void Clear();
