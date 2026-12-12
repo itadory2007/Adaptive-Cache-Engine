@@ -2,7 +2,7 @@
 #define WORKLOAD_H
 
 #include <vector>
-#include "../Common/Request.hpp"
+#include "../../Common/Request.hpp"
 
 // Base class for all workloads.
 //  workload creates a list of requests for the cache

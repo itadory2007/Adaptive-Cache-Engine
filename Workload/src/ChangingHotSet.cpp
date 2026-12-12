@@ -1,4 +1,4 @@
-#include "ChangingHotSet.hpp"
+#include "../headers/ChangingHotSet.hpp"
 
 ChangingHotSet::ChangingHotSet(int hotSetSize, int secondSetStartKey, unsigned int seed) {
     // each hot set needs at least one key
