@@ -8,5 +8,6 @@ private:
     int evictions = 0;  // keys removed automatically because the cache was full
 
 public:
+  void RecordEviction();
   // ...
 };
