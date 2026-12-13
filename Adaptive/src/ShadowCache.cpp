@@ -14,7 +14,7 @@ void ShadowCache::Clear()
 
 void ShadowCache::Evaluate(const std::string requests[], int count)
 {
-    Clear();
+    //Clear();
 
     for (int i = 0; i < count; i++)
     {
