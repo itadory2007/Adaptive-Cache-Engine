@@ -1,8 +1,6 @@
 #include "AdaptivePolicy.hpp"
-
 #include "FIFO.hpp"
 #include "LRU.hpp"
-
 #include <memory>
 #include <stdexcept>
 
