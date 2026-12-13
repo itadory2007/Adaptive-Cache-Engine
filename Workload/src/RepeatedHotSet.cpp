@@ -1,7 +1,7 @@
 #include "../headers/RepeatedHotSet.hpp"
 
 RepeatedHotSet::RepeatedHotSet(int hotSetSize, unsigned int seed) {
-    // A hot set needs at least one key
+    // a hot set needs at least one key
     if (hotSetSize < 1) {
         hotSetSize = 1;
     }
@@ -11,7 +11,7 @@ RepeatedHotSet::RepeatedHotSet(int hotSetSize, unsigned int seed) {
 }
 
 int RepeatedHotSet::nextRandom() {
-    // Linear congruential generator: a very simple way to get random numbers.
+    // Linear congruential generator-> a very simple way to get random numbers
     state_ = state_ * 1103515245u + 12345u;
     return (state_ / 65536u) % 32768u;
 }
@@ -23,18 +23,18 @@ std::vector<Request> RepeatedHotSet::generate(int count) {
     state_ = seed_;
 
     for (int i = 0; i < count; i++) {
-        int key;
+        int keyNumber;
         int chance = nextRandom() % 100;
 
         if (chance < 50 && hotSetSize_ >= 2) {
-            key = 1 + nextRandom() % 2;
+            keyNumber = 1 + nextRandom() % 2;
         } else {
-            key = 1 + nextRandom() % hotSetSize_;
+            keyNumber = 1 + nextRandom() % hotSetSize_;
         }
 
         Request request;
         request.operation = Operation::GET;
-        request.key = key;
+        request.key = makeKey(keyNumber);
         request.value = 0;
         requests.push_back(request);
     }
