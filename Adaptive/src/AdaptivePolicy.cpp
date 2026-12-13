@@ -19,12 +19,10 @@ AdaptivePolicy::AdaptivePolicy(Cache* mainCache, int windowSize, int evaluationI
     {
         throw std::invalid_argument("Main cache cannot be null");
     }
-
     if (windowSize <= 0 || evaluationInterval <= 0)
     {
         throw std::invalid_argument("Window size and evaluation interval must be positive");
     }
-
     if (dynamic_cast<FIFO*>(&mainCache->GetPolicy()) != nullptr)
     {
         activePolicy = "FIFO";
@@ -38,14 +36,11 @@ AdaptivePolicy::AdaptivePolicy(Cache* mainCache, int windowSize, int evaluationI
 void AdaptivePolicy::OnGet(const std::string& key)
 {
     rollingWindow.Add(key);
-
     if (rollingWindow.Size() < windowSize)
     {
         return;
     }
-
     requestsSinceEvaluation++;
-
     if (requestsSinceEvaluation >= evaluationInterval)
     {
         Evaluate();
@@ -53,3 +48,14 @@ void AdaptivePolicy::OnGet(const std::string& key)
     }
 }
 
+std::string AdaptivePolicy::GetActivePolicy() const
+{
+    return activePolicy;
+}
+
+void AdaptivePolicy::Reset()
+{
+    rollingWindow.Clear();
+    shadowCache = ShadowCache(mainCache->GetCapacity());
+    requestsSinceEvaluation = 0;
+}
