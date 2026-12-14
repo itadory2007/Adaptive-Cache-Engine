@@ -4,31 +4,21 @@
 #include <memory>
 #include <stdexcept>
 
-AdaptivePolicy::AdaptivePolicy(Cache* mainCache, int windowSize, int evaluationInterval)
-    : mainCache(mainCache),
-      rollingWindow(windowSize),
-      shadowCache(mainCache ? mainCache->GetCapacity() : 1),
-      activePolicy("FIFO"),
-      evaluationInterval(evaluationInterval),
-      windowSize(windowSize),
-      requestsSinceEvaluation(0)
+AdaptivePolicy::AdaptivePolicy(Cache* cache, int windowSize, int evaluationInterval): 
+mainCache(cache),
+rollingWindow(windowSize),
+shadowCache(cache->GetCapacity()),
+windowSize(windowSize),
+evaluationInterval(evaluationInterval),
+requestsSinceEvaluation(0)
 {
-    if (mainCache == nullptr)
-    {
-        throw std::invalid_argument("Main cache cannot be null");
-    }
+    if (cache == nullptr)
+        throw std::invalid_argument("Cache cannot be null");
+
     if (windowSize <= 0 || evaluationInterval <= 0)
-    {
-        throw std::invalid_argument("Window size and evaluation interval must be positive");
-    }
-    if (dynamic_cast<FIFO*>(&mainCache->GetPolicy()) != nullptr)
-    {
-        activePolicy = "FIFO";
-    }
-    else if (dynamic_cast<LRU*>(&mainCache->GetPolicy()) != nullptr)
-    {
-        activePolicy = "LRU";
-    }
+        throw std::invalid_argument("Invalid evaluation settings");
+
+    activePolicy = mainCache->GetPolicy().GetName();
 }
 
 void AdaptivePolicy::Evaluate()
