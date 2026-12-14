@@ -8,20 +8,22 @@
 
 class AdaptivePolicy {
     private:
-    Cache* mainCache;
-    RollingWindow rollingWindow;
-    ShadowCache shadowCache;
-    std::string activePolicy;
-    int evaluationInterval;
-    int windowSize;
-    int requestsSinceEvaluation;
+        Cache* mainCache;
+        RollingWindow rollingWindow;
+        ShadowCache shadowCache;
+        std::string activePolicy;
+        int windowSize;
+        int evaluationInterval;
+        int requestsSinceEvaluation;
+        int policyChangeCount;
+        bool hasEvaluated;
 
     public:
-    AdaptivePolicy(Cache* mainCache, int windowSize, int evaluationInterval);
-    void OnGet(const std::string& key);
-    void Evaluate();
-    std::string GetActivePolicy() const;
-    void Reset();
+        AdaptivePolicy(Cache* cache,int windowSize,int evaluationInterval);
+        void OnGet(const std::string& key);
+        void Evaluate();
+        std::string GetActivePolicy() const;
+        int GetPolicyChangeCount() const;
+        void Reset();
 };
-
 #endif
