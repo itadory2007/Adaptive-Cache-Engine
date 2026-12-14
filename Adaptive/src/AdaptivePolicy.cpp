@@ -31,6 +31,34 @@ AdaptivePolicy::AdaptivePolicy(Cache* mainCache, int windowSize, int evaluationI
     }
 }
 
+void AdaptivePolicy::Evaluate()
+{
+    std::string* requests = new std::string[windowSize];
+    rollingWindow.GetRequests(requests);
+    shadowCache.Evaluate(requests, windowSize);
+    double fifoRate = shadowCache.GetFIFOStats().GetHits();
+    double lruRate = shadowCache.GetLRUStats().GetHits();
+
+    if (fifoRate > lruRate)
+    {
+        if (activePolicy != "FIFO")
+        {
+            mainCache->SetPolicy(std::make_unique<FIFO>());
+            activePolicy = "FIFO";
+        }
+    }
+    else if (lruRate > fifoRate)
+    {
+        if (activePolicy != "LRU")
+        {
+            mainCache->SetPolicy(std::make_unique<LRU>());
+            activePolicy = "LRU";
+        }
+    }
+
+    delete[] requests;
+}
+
 void AdaptivePolicy::OnGet(const std::string& key)
 {
     rollingWindow.Add(key);
