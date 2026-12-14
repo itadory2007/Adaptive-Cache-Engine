@@ -9,5 +9,7 @@ private:
 
 public:
   void RecordEviction();
-  // ...
+  int GetHits() const;
+  int GetMisses() const;
+  int GetEvictions() const;
 };
