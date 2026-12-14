@@ -1,49 +1,34 @@
 #include <iostream>
-#include "RollingWindow.hpp"
+#include <string>
 
-using namespace std;
+//using namespace std;
+
+/*string SelectPolicy(string currentPolicy, double fifoHitRate, double lruHitRate)
+{
+    if (fifoHitRate > lruHitRate)
+        return "FIFO";
+
+    if (lruHitRate > fifoHitRate)
+        return "LRU";
+
+    return currentPolicy;
+}
 
 int main()
 {
-    /*
-    testing!!!!!!!!!!!11
-    RollingWindow window(5);
+    string currentPolicy = "LRU";
 
-    window.Add(10);
-    window.Add(20);
-    window.Add(30);
-    window.Add(40);
-    window.Add(50);
+    cout << "Test 1: ";
+    currentPolicy = SelectPolicy(currentPolicy, 0.8, 0.6);
+    cout << currentPolicy << endl;
 
-    cout << "Window: ";
+    cout << "Test 2: ";
+    currentPolicy = SelectPolicy(currentPolicy, 0.4, 0.7);
+    cout << currentPolicy << endl;
 
-    int request[5];
+    cout << "Test 3: ";
+    currentPolicy = SelectPolicy(currentPolicy, 0.6, 0.6);
+    cout << currentPolicy << endl;
 
-    int* result = window.GetRequests(request);
-
-    for (int i = 0; i < window.Size(); i++) {
-        cout << result[i] << " ";
-    }
-
-    cout << "\n";
-
-    window.Add(60);
-
-    cout << "After adding 60: ";
-
-    result = window.GetRequests(request);
-
-    for (int i = 0; i < window.Size(); i++) {
-        cout << result[i] << " ";
-    }
-
-    cout << "\n";
-
-    cout << "Current size: " << window.Size() << endl;
-
-    window.Clear();
-
-    cout << "Size after clear: " << window.Size() << endl;
-
-    return 0;*/
-}
+    return 0;
+}*/
