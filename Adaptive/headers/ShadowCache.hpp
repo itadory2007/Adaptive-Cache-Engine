@@ -25,5 +25,8 @@ public:
 
     // Returns the statistics of the LRU shadow cache.
     CacheStats& GetLRUStats();
+
+    double GetFIFOHitRate();
+    double GetLRUHitRate();
 };
 #endif
