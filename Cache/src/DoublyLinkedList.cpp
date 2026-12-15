@@ -14,3 +14,21 @@ DoublyLinkedList::~DoublyLinkedList(){
     delete head;
     delete tail;
 }
+
+Node* DoublyLinkedList::PushFront(const string& key){
+
+    Node* node = new Node;
+    node->key = key;
+
+    InsertAfter(head, node);
+    return node;    
+}
+
+Node* DoublyLinkedList::PushBack(const string& key){
+
+    Node* node = new Node;
+    node->key = key;
+
+    InsertAfter(tail->prev, node);
+    return node;
+}
