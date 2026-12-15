@@ -137,3 +137,51 @@ void CommandHandler::PrintStats() const
         cout << "Policy changes: " << adaptivePolicy->GetPolicyChangeCount() << '\n';
     cout << "----------------------------\n";
 }
+
+void CommandHandler::CompareWorkload()
+{
+    if (lastWorkload.empty())
+    {
+        cout << "No workload is available. Run REPLAY first.\n";
+        return;
+    }
+
+    Cache fifoCache(cache->GetCapacity(), make_unique<FIFO>());
+    Cache lruCache(cache->GetCapacity(), make_unique<LRU>());
+    for (const Request& request : lastWorkload)
+    {
+        ExecuteRequest(fifoCache, request, false);
+        ExecuteRequest(lruCache, request, false);
+    }
+
+    const CacheStats& fifoStats = fifoCache.GetStats();
+    const CacheStats& lruStats = lruCache.GetStats();
+    ofstream report("comparison_report.txt");
+    if (!report)
+    {
+        cout << "Could not create comparison_report.txt\n";
+        return;
+    }
+
+    auto writeStats = [](ostream& out, const string& name, const CacheStats& stats)
+    {
+        int total = stats.GetHits() + stats.GetMisses();
+        out << name << '\n' << "Hits: " << stats.GetHits() << '\n' << "Misses: " << stats.GetMisses() << '\n';
+        if (total == 0)
+            out << "Hit Rate: N/A\n";
+        else
+            out << fixed << setprecision(2) << "Hit Rate: " << stats.GetHitRate() << "%\n";
+        out << "Evictions: " << stats.GetEvictions() << "\n\n";
+    };
+
+    report << "Adaptive Cache Engine - Workload Comparison\n" << "Workload requests: " << lastWorkload.size() << '\n' << "Cache capacity: " << cache->GetCapacity() << "\n\n";
+    writeStats(report, "FIFO", fifoStats);
+    writeStats(report, "LRU", lruStats);
+    report.close();
+
+    cout << "\n----- Workload Comparison -----\n";
+    writeStats(cout, "FIFO", fifoStats);
+    writeStats(cout, "LRU", lruStats);
+    cout << "Report saved to comparison_report.txt\n";
+}
+
