@@ -41,3 +41,59 @@ vector<string> CommandHandler::Tokenize(const string& input) const
     }
     return tokens;
 }
+
+bool CommandHandler::LoadWorkloadFromFile(const string& fileName, vector<Request>& requests) const
+{
+    ifstream inputFile(fileName);
+    if (!inputFile.is_open())
+        return false;
+
+    vector<Request> loaded;
+    string line;
+    int lineNumber = 0;
+    while (getline(inputFile, line))
+    {
+        ++lineNumber;
+        vector<string> parts = Tokenize(line);
+        if (parts.empty())
+            continue;
+
+        string op = ToUpper(parts[0]);
+        Request request{};
+        if (op == "GET" && parts.size() == 2)
+        {
+            request.operation = Operation::GET;
+            request.key = parts[1];
+        }
+        else if (op == "REMOVE" && parts.size() == 2)
+        {
+            request.operation = Operation::REMOVE;
+            request.key = parts[1];
+        }
+        else if (op == "PUT" && parts.size() == 3)
+        {
+            try
+            {
+                size_t used = 0;
+                request.value = stoi(parts[2], &used);
+                if (used != parts[2].size())
+                    return false;
+                request.operation = Operation::PUT;
+                request.key = parts[1];
+            }
+            catch (...)
+            {
+                cerr << "Invalid PUT value at workload line " << lineNumber << ".\n";
+                return false;
+            }
+        }
+        else
+        {
+            cerr << "Invalid workload command at line " << lineNumber << ".\n";
+            return false;
+        }
+        loaded.push_back(request);
+    }
+    requests = loaded;
+    return true;
+}
