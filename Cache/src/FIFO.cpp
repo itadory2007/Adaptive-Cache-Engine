@@ -44,3 +44,13 @@ std::string FIFO::GetName()
 {
     return "FIFO";
 }
+
+std::string FIFO::GetVictime()
+{
+    Node* oldest = list.Front();
+
+    if (oldest == nullptr)
+        return "";
+
+    return oldest->key;
+}
