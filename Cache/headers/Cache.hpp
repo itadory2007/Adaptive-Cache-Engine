@@ -13,10 +13,13 @@ struct PutResult{
 };
 
 class Cache {
+
     private:
     int capacity;
+
     std::unordered_map<std::string, int> data;
     std::unique_ptr<CachePolicy> Policy;
+    
     CacheStats states;
     
 
