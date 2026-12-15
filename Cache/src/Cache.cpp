@@ -4,7 +4,7 @@
 using namespace std;
 
 
-Cache::Cache(int capacoty, std::unique_ptr<CachePolicy> policy) : capacity(capacity), Policy(std::move(policy)){}
+Cache::Cache(int capacity, std::unique_ptr<CachePolicy> policy) : capacity(capacity), Policy(std::move(policy)){}
 
 PutResult Cache::Put(string key, int val){
         PutResult resoult;
@@ -66,8 +66,10 @@ void Cache::Display(){
     string name = Policy->GetName();
 
     cout << "[" << name << "] ";
-    if (name == "LRU") cout << "least recently used -> most recently used\n";
-    else               cout << "oldest -> newest\n";
+    if (name == "LRU") 
+        cout << "least recently used -> most recently used\n";
+    else               
+        cout << "oldest -> newest\n";
 
     vector<string> order = Policy->GetOrder();
     if(order.empty())  cout << "  (empty)\n";
