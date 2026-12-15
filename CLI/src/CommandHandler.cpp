@@ -97,3 +97,21 @@ bool CommandHandler::LoadWorkloadFromFile(const string& fileName, vector<Request
     requests = loaded;
     return true;
 }
+
+void CommandHandler::ExecuteRequest(Cache& targetCache, const Request& request, bool updateAdaptive)
+{
+    switch (request.operation)
+    {
+        case Operation::PUT:
+            targetCache.Put(request.key, request.value);
+            break;
+        case Operation::GET:
+            targetCache.Get(request.key);
+            if (updateAdaptive && adaptiveMode && adaptivePolicy != nullptr)
+                adaptivePolicy->OnGet(request.key);
+            break;
+        case Operation::REMOVE:
+            targetCache.Remove(request.key);
+            break;
+    }
+}
