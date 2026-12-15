@@ -185,3 +185,212 @@ void CommandHandler::CompareWorkload()
     cout << "Report saved to comparison_report.txt\n";
 }
 
+void CommandHandler::ProcessCommand(const string& input)
+{
+    vector<string> tokens = Tokenize(input);
+    if (tokens.empty())
+        return;
+    const string command = ToUpper(tokens[0]);
+
+    if (command == "PUT")
+    {
+        if (tokens.size() != 3)
+        {
+            cout << "Usage: PUT <key> <value>\n";
+            return;
+        }
+        try
+        {
+            size_t used = 0;
+            int value = stoi(tokens[2], &used);
+            if (used != tokens[2].size())
+            {
+                throw invalid_argument("value");
+            }
+            PutResult result = cache->Put(tokens[1], value);
+            cout << (result.Update ? "Key updated.\n" : "Key inserted.\n");
+            if (result.Evicted)
+            {
+                cout << "Evicted key: " << result.EvictedKey << '\n';
+            }
+        }
+        catch (...)
+        {
+            cout << "Invalid value. PUT value must be an integer.\n";
+        }
+    }
+    else if (command == "GET")
+    {
+        if (tokens.size() != 2)
+        {
+            cout << "Usage: GET <key>\n";
+            return;
+        }
+        int missesBefore = cache->GetStats().GetMisses();
+        int value = cache->Get(tokens[1]);
+        if (adaptiveMode && adaptivePolicy != nullptr)
+            adaptivePolicy->OnGet(tokens[1]);
+        if (cache->GetStats().GetMisses() > missesBefore)
+            cout << "MISS: key not found.\n";
+        else
+            cout << "HIT: " << value << '\n';
+    }
+    else if (command == "REMOVE")
+    {
+        if (tokens.size() != 2)
+        {
+            cout << "Usage: REMOVE <key>\n";
+            return;
+        }
+        cout << (cache->Remove(tokens[1]) ? "Key removed.\n" : "Key not found.\n");
+    }
+    else if (command == "DISPLAY")
+    {
+        if (tokens.size() != 1)
+            cout << "Usage: DISPLAY\n";
+        else
+            cache->Display();
+    }
+    else if (command == "STATS")
+    {
+        if (tokens.size() != 1)
+            cout << "Usage: STATS\n";
+        else
+            PrintStats();
+    }
+    else if (command == "MODE")
+    {
+        if (tokens.size() != 2)
+        {
+            cout << "Usage: MODE FIFO | MODE LRU | MODE ADAPTIVE\n";
+            return;
+        }
+        string mode = ToUpper(tokens[1]);
+        if (mode == "FIFO")
+        {
+            cache->SetPolicy(make_unique<FIFO>());
+            adaptiveMode = false;
+            if (adaptivePolicy != nullptr) adaptivePolicy->Reset();
+            cout << "Mode changed to FIFO.\n";
+        }
+        else if (mode == "LRU")
+        {
+            cache->SetPolicy(make_unique<LRU>());
+            adaptiveMode = false;
+            if (adaptivePolicy != nullptr) adaptivePolicy->Reset();
+            cout << "Mode changed to LRU.\n";
+        }
+        else if (mode == "ADAPTIVE")
+        {
+            if (adaptivePolicy == nullptr)
+            {
+                cout << "Adaptive mode is unavailable.\n";
+                return;
+            }
+            adaptivePolicy->Reset();
+            adaptiveMode = true;
+            cout << "Mode changed to ADAPTIVE. Current policy: " << adaptivePolicy->GetActivePolicy() << '\n';
+        }
+        else
+            cout << "Unknown mode. Use FIFO, LRU or ADAPTIVE.\n";
+    }
+    else if (command == "SEED")
+    {
+        if (tokens.size() != 2)
+        {
+            cout << "Usage: SEED <unsigned_integer>\n";
+            return;
+        }
+        try
+        {
+            if (!tokens[1].empty() && tokens[1][0] == '-')
+                throw invalid_argument("negative seed");
+            size_t used = 0;
+            unsigned long value = stoul(tokens[1], &used);
+            if (used != tokens[1].size() || value > numeric_limits<unsigned int>::max())
+                throw out_of_range("seed");
+            requestGenerator.setSeed(static_cast<unsigned int>(value));
+            cout << "Seed set to " << requestGenerator.getSeed() << ".\n";
+        }
+        catch (...)
+        {
+            cout << "Invalid seed. Please enter a non-negative integer.\n";
+        }
+    }
+    else if (command == "REPLAY")
+    {
+        vector<Request> workload;
+        if (tokens.size() == 3 && ToUpper(tokens[1]) == "FILE")
+        {
+            if (!LoadWorkloadFromFile(tokens[2], workload))
+            {
+                cout << "Could not load workload file or invalid file format.\n";
+                return;
+            }
+        }
+        else if (tokens.size() == 3)
+        {
+            try
+            {
+                size_t usedCount = 0, usedKeys = 0;
+                int count = stoi(tokens[1], &usedCount);
+                int keyCount = stoi(tokens[2], &usedKeys);
+                if (usedCount != tokens[1].size() || usedKeys != tokens[2].size() || count < 0 || keyCount <= 0)
+                    throw invalid_argument("arguments");
+                workload = requestGenerator.generateRandom(count, keyCount);
+            }
+            catch (...)
+            {
+                cout << "Usage: REPLAY <requestCount> <keyCount>\n";
+                return;
+            }
+        }
+        else
+        {
+            cout << "Usage: REPLAY <requestCount> <keyCount>\n" << "   or: REPLAY FILE <fileName>\n";
+            return;
+        }
+        lastWorkload = workload;
+        ExecuteWorkload(lastWorkload);
+        cout << "Replayed " << lastWorkload.size() << " requests using seed " << requestGenerator.getSeed() << ".\n";
+    }
+        else if (command == "COMPARE")
+    {
+        if (tokens.size() != 1)
+            cout << "Usage: COMPARE\n";
+        else
+            CompareWorkload();
+    }
+    else if (command == "CLEAR")
+    {
+        if (tokens.size() != 1)
+        {
+            cout << "Usage: CLEAR\n";
+            return;
+        }
+        cache->Clear();
+        cache->GetStats().Reset();
+        if (adaptivePolicy != nullptr) adaptivePolicy->Reset();
+        lastWorkload.clear();
+        adaptiveMode = false;
+        cout << "Cache, statistics and saved workload cleared.\n";
+    }
+    else if (command == "EXIT")
+    {
+        if (tokens.size() != 1)
+            cout << "Usage: EXIT\n";
+        else
+        {
+            exitRequested = true;
+            cout << "Exiting...\n";
+        }
+    }
+    else
+        cout << "Unknown command.\n";
+}
+
+bool CommandHandler::ShouldExit() const
+{
+    return exitRequested;
+}
+
