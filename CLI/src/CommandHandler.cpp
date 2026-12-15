@@ -115,3 +115,25 @@ void CommandHandler::ExecuteRequest(Cache& targetCache, const Request& request, 
             break;
     }
 }
+
+void CommandHandler::ExecuteWorkload(const vector<Request>& requests)
+{
+    for (const Request& request : requests)
+        ExecuteRequest(*cache, request, true);
+}
+
+void CommandHandler::PrintStats() const
+{
+    const CacheStats& stats = cache->GetStats();
+    const int getCount = stats.GetHits() + stats.GetMisses();
+    cout << "\n----- Cache Statistics -----\n" << "Policy: " << cache->GetPolicy().GetName() << '\n' 
+    << "Hits: " << stats.GetHits() << '\n' << "Misses: " << stats.GetMisses() << '\n' << "Evictions: " << stats.GetEvictions() << '\n';
+    if (getCount == 0)
+        cout << "Hit Rate: N/A\n";
+    else
+        cout << fixed << setprecision(2) << "Hit Rate: " << stats.GetHitRate() << "%\n";
+    cout << "Total GET requests: " << getCount << '\n';
+    if (adaptiveMode && adaptivePolicy != nullptr)
+        cout << "Policy changes: " << adaptivePolicy->GetPolicyChangeCount() << '\n';
+    cout << "----------------------------\n";
+}
