@@ -1,34 +1,28 @@
 #include <iostream>
+#include <memory>
 #include <string>
-
-//using namespace std;
-
-/*string SelectPolicy(string currentPolicy, double fifoHitRate, double lruHitRate)
-{
-    if (fifoHitRate > lruHitRate)
-        return "FIFO";
-
-    if (lruHitRate > fifoHitRate)
-        return "LRU";
-
-    return currentPolicy;
-}
+#include "Cache/headers/Cache.hpp"
+#include "Cache/headers/FIFO.hpp"
+#include "Adaptive/headers/AdaptivePolicy.hpp"
+#include "CLI/headers/CommandHandler.hpp"
 
 int main()
 {
-    string currentPolicy = "LRU";
-
-    cout << "Test 1: ";
-    currentPolicy = SelectPolicy(currentPolicy, 0.8, 0.6);
-    cout << currentPolicy << endl;
-
-    cout << "Test 2: ";
-    currentPolicy = SelectPolicy(currentPolicy, 0.4, 0.7);
-    cout << currentPolicy << endl;
-
-    cout << "Test 3: ";
-    currentPolicy = SelectPolicy(currentPolicy, 0.6, 0.6);
-    cout << currentPolicy << endl;
-
+    const int capacity = 100;
+    const int windowSize = 100;
+    const int evaluationInterval = 25;
+    Cache cache(capacity, std::make_unique<FIFO>());
+    AdaptivePolicy adaptivePolicy(&cache, windowSize, evaluationInterval);
+    CommandHandler handler(&cache, &adaptivePolicy, 1);
+    std::string input;
+    std::cout << "===== Adaptive Cache Engine =====\n";
+    std::cout << "Type EXIT to quit.\n";
+    while (!handler.ShouldExit())
+    {
+        std::cout << "\n> ";
+        if (!std::getline(std::cin, input))
+            break;
+        handler.ProcessCommand(input);
+    }
     return 0;
-}*/
+}
