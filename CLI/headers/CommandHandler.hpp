@@ -1,3 +1,6 @@
+#ifndef COMMAND_HANDLER_HPP
+#define COMMAND_HANDLER_HPP
+
 #include <string>
 #include <vector>
 #include "../../Common/Request.hpp"
