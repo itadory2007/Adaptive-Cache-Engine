@@ -30,7 +30,6 @@ add_executable(cache_engine
 
     # CLI
     CLI/src/CommandHandler.cpp
-    CLI/src/CommandParser.cpp
 )
 
 target_include_directories(cache_engine PRIVATE
