@@ -4,6 +4,7 @@
 #include "Cache.hpp"
 #include "RollingWindow.hpp"
 #include "ShadowCache.hpp"
+#include "../../Common/Request.hpp"
 #include <string>
 
 class AdaptivePolicy {
@@ -19,8 +20,8 @@ class AdaptivePolicy {
         bool hasEvaluated;
 
     public:
-        AdaptivePolicy(Cache* cache,int windowSize,int evaluationInterval);
-        void OnGet(const std::string& key);
+        AdaptivePolicy(Cache* cache, int windowSize, int evaluationInterval);
+        void OnRequest(const Request& request);
         void Evaluate();
         std::string GetActivePolicy() const;
         int GetPolicyChangeCount() const;

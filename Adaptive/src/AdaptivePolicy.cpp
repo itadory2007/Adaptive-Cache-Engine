@@ -3,45 +3,30 @@
 #include "LRU.hpp"
 #include <memory>
 #include <stdexcept>
-#include <vector>
 
-namespace
-{
+namespace {
     int GetCapacity(Cache* cache)
     {
-        if (cache == nullptr)
-        {
-            throw std::invalid_argument("Cache cannot be null");
-        }
+        if (!cache) throw std::invalid_argument("Cache cannot be null");
         return cache->GetCapacity();
     }
 }
 
 AdaptivePolicy::AdaptivePolicy(Cache* cache, int windowSize, int evaluationInterval): 
-mainCache(cache),
-rollingWindow(windowSize),
-shadowCache(GetCapacity(cache)),
-windowSize(windowSize),
-evaluationInterval(evaluationInterval),
-requestsSinceEvaluation(0),
-policyChangeCount(0),
-hasEvaluated(false)
+mainCache(cache), rollingWindow(windowSize), shadowCache(GetCapacity(cache)),
+windowSize(windowSize), evaluationInterval(evaluationInterval),
+requestsSinceEvaluation(0), policyChangeCount(0), hasEvaluated(false)
 {
     if (evaluationInterval <= 0)
-    {
         throw std::invalid_argument("Evaluation interval must be positive");
-    }
     activePolicy = mainCache->GetPolicy().GetName();
 }
 
-void AdaptivePolicy::OnGet(const std::string& key)
+void AdaptivePolicy::OnRequest(const Request& request)
 {
-    rollingWindow.Add(key);
-    // Wait until the first W GET requests arrive.
-    if (!hasEvaluated)
-    {
-        if (rollingWindow.Size() == windowSize)
-        {
+    rollingWindow.Add(request);
+    if (!hasEvaluated) {
+        if (rollingWindow.Size() == windowSize) {
             Evaluate();
             hasEvaluated = true;
             requestsSinceEvaluation = 0;
@@ -49,10 +34,7 @@ void AdaptivePolicy::OnGet(const std::string& key)
         return;
     }
 
-    // Evaluate after every E new GET requests.
-    requestsSinceEvaluation++;
-    if (requestsSinceEvaluation >= evaluationInterval)
-    {
+    if (++requestsSinceEvaluation >= evaluationInterval) {
         Evaluate();
         requestsSinceEvaluation = 0;
     }
@@ -60,49 +42,40 @@ void AdaptivePolicy::OnGet(const std::string& key)
 
 void AdaptivePolicy::Evaluate()
 {
-    std::vector<std::string> requests(windowSize);
-    rollingWindow.GetRequests(requests.data());
-    shadowCache.Evaluate(requests.data(), windowSize);
-    double fifoRate = shadowCache.GetFIFOHitRate();
-    double lruRate = shadowCache.GetLRUHitRate();
+    const std::vector<Request> requests = rollingWindow.GetRequests();
+    if (requests.empty()) 
+        return;
+    shadowCache.Evaluate(requests.data(), static_cast<int>(requests.size()));
+    const double fifoRate = shadowCache.GetFIFOHitRate();
+    const double lruRate = shadowCache.GetLRUHitRate();
     std::string selectedPolicy = activePolicy;
-    if (fifoRate > lruRate)
-    {
+
+    if (fifoRate > lruRate) 
         selectedPolicy = "FIFO";
-    }
     else if (lruRate > fifoRate)
-    {
         selectedPolicy = "LRU";
-    }
-    // Preserve the current policy when the rates are equal.
-    if (selectedPolicy == activePolicy)
-    {
+    if (selectedPolicy == activePolicy) 
         return;
-    }
-    if (selectedPolicy == "FIFO")
-    {
+
+    if (selectedPolicy == "FIFO") 
         mainCache->SetPolicy(std::make_unique<FIFO>());
-    }
-    else if (selectedPolicy == "LRU")
-    {
+    else if (selectedPolicy == "LRU") 
         mainCache->SetPolicy(std::make_unique<LRU>());
-    }
-    else
-    {
+    else 
         return;
-    }
+
     activePolicy = selectedPolicy;
-    policyChangeCount++;
+    ++policyChangeCount;
 }
 
-std::string AdaptivePolicy::GetActivePolicy() const
-{
-    return activePolicy;
+std::string AdaptivePolicy::GetActivePolicy() const 
+{ 
+    return activePolicy; 
 }
 
-int AdaptivePolicy::GetPolicyChangeCount() const
-{
-    return policyChangeCount;
+int AdaptivePolicy::GetPolicyChangeCount() const 
+{ 
+    return policyChangeCount; 
 }
 
 void AdaptivePolicy::Reset()

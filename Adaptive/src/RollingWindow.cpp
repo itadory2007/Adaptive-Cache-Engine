@@ -1,55 +1,48 @@
 #include "RollingWindow.hpp"
 #include <stdexcept>
 
-RollingWindow::RollingWindow(int capacity): capacity(capacity), currentSize(0), front(0)
+RollingWindow::RollingWindow(int capacity)
+    : requests(capacity > 0 ? capacity : 0), capacity(capacity), front(0), currentSize(0)
 {
-    if (capacity <= 0) 
+    if (capacity <= 0)
+        throw std::invalid_argument("Window capacity must be positive");
+}
+
+void RollingWindow::Add(const Request& request)
+{
+    if (currentSize < capacity) 
     {
-        throw std::invalid_argument("Capacity must be positive");
-    }
-    requests = new std::string[capacity];
-}
-
-RollingWindow::~RollingWindow()
-{
-    delete[] requests;
-}
-
-void RollingWindow::Add(const std::string& key)
-{
-    if (currentSize < capacity) {
-        int index = (front + currentSize) % capacity;
-        requests[index] = key;
-        currentSize++;
-    }
-    else {
-        requests[front] = key;
+        requests[(front + currentSize) % capacity] = request;
+        ++currentSize;
+    } 
+    else 
+    {
+        requests[front] = request;
         front = (front + 1) % capacity;
     }
 }
 
-std::string* RollingWindow::GetRequests(std::string output[]) const
+std::vector<Request> RollingWindow::GetRequests() const
 {
-    for (int i = 0; i < currentSize; i++) {
-        int index = (front + i) % capacity;
-        output[i] = requests[index];
-    }
-    return output;
+    std::vector<Request> result;
+    result.reserve(currentSize);
+    for (int i = 0; i < currentSize; ++i)
+        result.push_back(requests[(front + i) % capacity]);
+    return result;
 }
 
 void RollingWindow::Clear()
 {
-    currentSize = 0;
     front = 0;
+    currentSize = 0;
 }
 
-int RollingWindow::Size() const
-{
-    return currentSize;
+int RollingWindow::Size() const 
+{ 
+    return currentSize; 
 }
 
-int RollingWindow::GetCapacity() const
-{
-    return capacity;
+int RollingWindow::GetCapacity() const 
+{ 
+    return capacity; 
 }
-

@@ -107,13 +107,15 @@ void CommandHandler::ExecuteRequest(Cache& targetCache, const Request& request, 
             break;
         case Operation::GET:
             targetCache.Get(request.key);
-            if (updateAdaptive && adaptiveMode && adaptivePolicy != nullptr)
-                adaptivePolicy->OnGet(request.key);
             break;
         case Operation::REMOVE:
             targetCache.Remove(request.key);
             break;
     }
+
+    // Adaptive evaluation must observe the complete request stream, not GETs alone.
+    if (updateAdaptive && adaptiveMode && adaptivePolicy != nullptr)
+        adaptivePolicy->OnRequest(request);
 }
 
 void CommandHandler::ExecuteWorkload(const vector<Request>& requests)
@@ -208,6 +210,8 @@ void CommandHandler::ProcessCommand(const string& input)
                 throw invalid_argument("value");
             }
             PutResult result = cache->Put(tokens[1], value);
+            if (adaptiveMode && adaptivePolicy != nullptr)
+                adaptivePolicy->OnRequest(Request{Operation::PUT, tokens[1], value});
             cout << (result.Update ? "Key updated.\n" : "Key inserted.\n");
             if (result.Evicted)
             {
@@ -229,7 +233,7 @@ void CommandHandler::ProcessCommand(const string& input)
         int missesBefore = cache->GetStats().GetMisses();
         int value = cache->Get(tokens[1]);
         if (adaptiveMode && adaptivePolicy != nullptr)
-            adaptivePolicy->OnGet(tokens[1]);
+            adaptivePolicy->OnRequest(Request{Operation::GET, tokens[1], 0});
         if (cache->GetStats().GetMisses() > missesBefore)
             cout << "MISS: key not found.\n";
         else
@@ -242,7 +246,10 @@ void CommandHandler::ProcessCommand(const string& input)
             cout << "Usage: REMOVE <key>\n";
             return;
         }
-        cout << (cache->Remove(tokens[1]) ? "Key removed.\n" : "Key not found.\n");
+        bool removed = cache->Remove(tokens[1]);
+        if (adaptiveMode && adaptivePolicy != nullptr)
+            adaptivePolicy->OnRequest(Request{Operation::REMOVE, tokens[1], 0});
+        cout << (removed ? "Key removed.\n" : "Key not found.\n");
     }
     else if (command == "DISPLAY")
     {
@@ -393,4 +400,3 @@ bool CommandHandler::ShouldExit() const
 {
     return exitRequested;
 }
-
