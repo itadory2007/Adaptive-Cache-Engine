@@ -27,6 +27,9 @@ add_executable(cache_engine
     Workload/src/ChangingHotSet.cpp
     Workload/src/RepeatedHotSet.cpp
     Workload/src/SequentialScan.cpp
+    Workload/src/WorkloadRunner.cpp
+    Workload/src/WorkloadSession.cpp
+    Workload/src/WorkloadFile.cpp
 
     # CLI
     CLI/src/CommandHandler.cpp
